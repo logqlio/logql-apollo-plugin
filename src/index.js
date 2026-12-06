@@ -13,7 +13,7 @@ const { json, text, sendWithRetry } = require('./client')
  * @typedef {import('graphql').GraphQLError} GraphQLError
  *
  * @typedef {(string | number)[]} Path
- * @typedef {{ path: Path; start: number; end: number; error: boolean }} Resolver
+ * @typedef {{ path: Path; start: number; end: number; error: boolean; parentType: string; fieldName: string }} Resolver
  * @typedef {'synced' | 'pending'} SyncStatuses
  *
  * @typedef {Object} Profile
@@ -288,6 +288,10 @@ function LogqlApolloPlugin(options = Object.create(null)) {
                 const end = getDuration(requestStartTime)
                 profile.resolvers.push({
                   path: responsePathAsArray(info.path),
+                  // The schema field resolved (the runtime type under an interface or union), so its timings can be
+                  // grouped across all the paths that reach it
+                  parentType: info.parentType.name,
+                  fieldName: info.fieldName,
                   error: !!error,
                   start,
                   end,
